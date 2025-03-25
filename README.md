@@ -1,4 +1,16 @@
-Docker: Utilização prática no cenário de Microsserviços
-Denilson Bonatti, Instrutor - Digital Innovation One
+#  Docker e Microsserviços - Exemplo Prático  
 
-Muito se tem falado de containers e consequentemente do Docker no ambiente de desenvolvimento. Mas qual a real função de um container no cenários de microsserviços? Qual a real função e quais exemplos práticos podem ser aplicados no dia a dia? Essas são algumas das questões que serão abordadas de forma prática pelo Expert Instructor Denilson Bonatti nesta Live Coding. IMPORTANTE: Agora nossas Live Codings acontecerão no canal oficial da dio._ no YouTube. Então, já corre lá e ative o lembrete! Pré-requisitos: Conhecimentos básicos em Linux, Docker e AWS.
+Este projeto demonstra o uso de **Docker** no cenário de **Microsserviços**. Ele faz parte do curso ministrado por **Denilson Bonatti** na **Digital Innovation One**.
+
+##  Tecnologias Utilizadas  
+- **Docker** 🐳  
+- **PHP + MySQL**  
+- **Nginx**  
+- **Linux / Shell Script**  
+
+##  Como Executar  
+
+ **Clone o repositório:**  
+```sh
+git clone https://github.com/seu-usuario/toshiro-shibakita.git
+cd toshiro-shibakita
