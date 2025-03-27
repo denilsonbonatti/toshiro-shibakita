@@ -1,48 +1,37 @@
 <html>
-
 <head>
-<title>Exemplo PHP</title>
+    <title>Exemplo PHP</title>
 </head>
 <body>
 
 <?php
-ini_set("display_errors", 1);
-header('Content-Type: text/html; charset=iso-8859-1');
+// Desativar exibição de erros em produção
+ini_set("display_errors", 0);
+error_reporting(E_ALL);
 
+// Definição do cabeçalho para UTF-8
+header('Content-Type: text/html; charset=UTF-8');
 
+echo 'Versão Atual do PHP: ' . phpversion() . '<br>';
 
-echo 'Versao Atual do PHP: ' . phpversion() . '<br>';
+// Pegando credenciais de variáveis de ambiente
+$servername = getenv('DB_HOST') ?: '54.234.153.24';
+$username = getenv('DB_USER') ?: 'root';
+$password = getenv('DB_PASS') ?: 'Senha123';
+$database = getenv('DB_NAME') ?: 'meubanco';
 
-$servername = "54.234.153.24";
-$username = "root";
-$password = "Senha123";
-$database = "meubanco";
+// Conexão com o banco de dados usando MySQLi
+$conn = new mysqli($servername, $username, $password, $database);
 
-// Criar conexão
-
-
-$link = new mysqli($servername, $username, $password, $database);
-
-/* check connection */
-if (mysqli_connect_errno()) {
-    printf("Connect failed: %s\n", mysqli_connect_error());
-    exit();
+// Verifica a conexão
+if ($conn->connect_error) {
+    die("Falha na conexão: " . $conn->connect_error);
 }
+echo "Conectado com sucesso ao banco de dados!";
 
-$valor_rand1 =  rand(1, 999);
-$valor_rand2 = strtoupper(substr(bin2hex(random_bytes(4)), 1));
-$host_name = gethostname();
-
-
-$query = "INSERT INTO dados (AlunoID, Nome, Sobrenome, Endereco, Cidade, Host) VALUES ('$valor_rand1' , '$valor_rand2', '$valor_rand2', '$valor_rand2', '$valor_rand2','$host_name')";
-
-
-if ($link->query($query) === TRUE) {
-  echo "New record created successfully";
-} else {
-  echo "Error: " . $link->error;
-}
-
+$conn->close();
 ?>
+
 </body>
 </html>
+
