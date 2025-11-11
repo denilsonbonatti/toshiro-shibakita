@@ -1,0 +1,94 @@
+version: "3.8"
+
+services:
+  # Banco de Dados MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: sistema_alunos_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Senha123
+      MYSQL_DATABASE: meubanco
+      MYSQL_USER: appuser
+      MYSQL_PASSWORD: AppSenha123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./banco.sql:/docker-entrypoint-initdb.d/banco.sql
+    networks:
+      - alunos_network
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-pSenha123",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Aplicação PHP
+  php-apache:
+    image: php:8.2-apache
+    container_name: sistema_alunos_app
+    restart: always
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./index.php:/var/www/html/index.php
+    networks:
+      - alunos_network
+    command: >
+      bash -c "
+      docker-php-ext-install mysqli pdo pdo_mysql &&
+      apache2-foreground
+      "
+
+  # phpMyAdmin para administração
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: sistema_alunos_phpmyadmin
+    restart: always
+    depends_on:
+      - mysql
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: Senha123
+      UPLOAD_LIMIT: 50M
+    ports:
+      - "8081:80"
+    networks:
+      - alunos_network
+
+  # Nginx Load Balancer (opcional)
+  nginx:
+    build:
+      context: .
+      dockerfile: dockerfile
+    container_name: sistema_alunos_nginx
+    restart: always
+    depends_on:
+      - php-apache
+    ports:
+      - "4500:4500"
+    networks:
+      - alunos_network
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  alunos_network:
+    driver: bridge
