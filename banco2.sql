@@ -1,4 +1,4 @@
-CREATE TABLE Clientes (
+CREATE TABLE clientes (
     Cliente int,
     Nome varchar(50),
     Sobrenome varchar(50),
