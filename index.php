@@ -1,48 +1,51 @@
-<html>
-
-<head>
-<title>Exemplo PHP</title>
-</head>
-<body>
-
 <?php
 ini_set("display_errors", 1);
-header('Content-Type: text/html; charset=iso-8859-1');
+error_reporting(E_ALL);
 
+header('Content-Type: text/html; charset=UTF-8');
 
+// Variáveis de ambiente (Docker / AWS friendly)
+$servername = getenv('DB_HOST');
+$username   = getenv('DB_USER');
+$password   = getenv('DB_PASSWORD');
+$database   = getenv('DB_NAME');
 
-echo 'Versao Atual do PHP: ' . phpversion() . '<br>';
+// Conexão com o banco
+$conn = new mysqli($servername, $username, $password, $database);
 
-$servername = "54.234.153.24";
-$username = "root";
-$password = "Senha123";
-$database = "meubanco";
-
-// Criar conexão
-
-
-$link = new mysqli($servername, $username, $password, $database);
-
-/* check connection */
-if (mysqli_connect_errno()) {
-    printf("Connect failed: %s\n", mysqli_connect_error());
-    exit();
+if ($conn->connect_error) {
+    die("Erro de conexão: " . $conn->connect_error);
 }
 
-$valor_rand1 =  rand(1, 999);
-$valor_rand2 = strtoupper(substr(bin2hex(random_bytes(4)), 1));
-$host_name = gethostname();
+// Gerando dados
+$alunoId = rand(1, 999);
+$nome = strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
+$host = gethostname();
 
+// Prepared Statement (segurança)
+$stmt = $conn->prepare(
+    "INSERT INTO dados (AlunoID, Nome, Sobrenome, Endereco, Cidade, Host)
+     VALUES (?, ?, ?, ?, ?, ?)"
+);
 
-$query = "INSERT INTO dados (AlunoID, Nome, Sobrenome, Endereco, Cidade, Host) VALUES ('$valor_rand1' , '$valor_rand2', '$valor_rand2', '$valor_rand2', '$valor_rand2','$host_name')";
+$stmt->bind_param(
+    "isssss",
+    $alunoId,
+    $nome,
+    $nome,
+    $nome,
+    $nome,
+    $host
+);
 
-
-if ($link->query($query) === TRUE) {
-  echo "New record created successfully";
+if ($stmt->execute()) {
+    echo "Registro criado com sucesso 🚀<br>";
+    echo "Servidor: " . $host;
 } else {
-  echo "Error: " . $link->error;
+    echo "Erro ao inserir: " . $stmt->error;
 }
 
-?>
-</body>
-</html>
+$stmt->close();
+$conn->close();
+
+echo "<br>Versão do PHP: " . phpversion();
