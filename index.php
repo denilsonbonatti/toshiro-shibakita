@@ -1,48 +1,85 @@
-<html>
+<?php
+declare(strict_types=1);
 
+ini_set('display_errors', '1');
+error_reporting(E_ALL);
+
+$servername = "db";
+$username   = "root";
+$password   = "Senha123";
+$database   = "meubanco";
+
+function conectarBanco($host, $user, $pass, $db) {
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    return new mysqli($host, $user, $pass, $db);
+}
+
+function inserirRegistro($conn) {
+    $valor = strtoupper(bin2hex(random_bytes(4)));
+    $host  = gethostname();
+
+    $stmt = $conn->prepare("
+        INSERT INTO dados
+        (Nome, Sobrenome, Endereco, Cidade, Host)
+        VALUES (?, ?, ?, ?, ?)
+    ");
+
+    $stmt->bind_param("sssss", $valor, $valor, $valor, $valor, $host);
+    $stmt->execute();
+    $stmt->close();
+
+    return $host;
+}
+
+try {
+    $conn = conectarBanco($servername, $username, $password, $database);
+    $hostContainer = inserirRegistro($conn);
+    $conn->close();
+    $sucesso = true;
+
+} catch (Exception $e) {
+    $erro = $e->getMessage();
+    $sucesso = false;
+}
+?>
+
+<!DOCTYPE html>
+<html lang="pt-br">
 <head>
-<title>Exemplo PHP</title>
+    <meta charset="UTF-8">
+    <title>Projeto Docker PHP</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            text-align: center;
+            margin-top: 100px;
+        }
+        .box {
+            background: white;
+            padding: 30px;
+            margin: auto;
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
 </head>
 <body>
 
-<?php
-ini_set("display_errors", 1);
-header('Content-Type: text/html; charset=iso-8859-1');
+<div class="box">
+    <h2>Projeto Docker - Microsserviços</h2>
 
+    <?php if ($sucesso): ?>
+        <p class="success">✅ Registro inserido com sucesso!</p>
+        <p><strong>Container:</strong> <?= htmlspecialchars($hostContainer) ?></p>
+    <?php else: ?>
+        <p class="error">❌ Erro: <?= htmlspecialchars($erro) ?></p>
+    <?php endif; ?>
 
+</div>
 
-echo 'Versao Atual do PHP: ' . phpversion() . '<br>';
-
-$servername = "54.234.153.24";
-$username = "root";
-$password = "Senha123";
-$database = "meubanco";
-
-// Criar conexão
-
-
-$link = new mysqli($servername, $username, $password, $database);
-
-/* check connection */
-if (mysqli_connect_errno()) {
-    printf("Connect failed: %s\n", mysqli_connect_error());
-    exit();
-}
-
-$valor_rand1 =  rand(1, 999);
-$valor_rand2 = strtoupper(substr(bin2hex(random_bytes(4)), 1));
-$host_name = gethostname();
-
-
-$query = "INSERT INTO dados (AlunoID, Nome, Sobrenome, Endereco, Cidade, Host) VALUES ('$valor_rand1' , '$valor_rand2', '$valor_rand2', '$valor_rand2', '$valor_rand2','$host_name')";
-
-
-if ($link->query($query) === TRUE) {
-  echo "New record created successfully";
-} else {
-  echo "Error: " . $link->error;
-}
-
-?>
 </body>
 </html>
